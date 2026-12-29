@@ -62,6 +62,14 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 - USB: o som de um Samsung Galaxy Tab S9 FE não sai mais distorcido e desafinado, nem passa pelos efeitos em
   6-In 4-Out. Outros aparelhos que dividem quadros de áudio entre pacotes USB também devem se beneficiar.
 
+- Boost de CPU por preset: o processador a 696 MHz só nos presets que você marcar, para os que são pesados demais a
+  600 MHz. Vem desligado: ligue em Settings › `Presets` (o chip roda acima da especificação, e a tela avisa) e depois
+  toque no raio ao lado do botão de salvar, ou use o waveod Studio. O botão mostra a temperatura enquanto ele está
+  ativo. Veja [Boost de CPU só em alguns presets](docs/manual/pt-br/12-global.md#boost-de-cpu-só-em-alguns-presets).
+
+- A barra superior mostra uma nota e um alto-falante antes do andamento e do volume, no lugar de `BPM` e `Vol`: cabe
+  mais do nome do preset. A barra de preset do waveod Studio mostra os mesmos ícones.
+
 - A tela do menu mostra a versão do firmware na ponta direita da barra superior (`Firmware: v0.6.0`).
 
 - Ajustes: segure o cartão de knob de um ajuste por 2 segundos para voltá-lo ao valor gravado, sem passar por todas as

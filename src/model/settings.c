@@ -40,6 +40,7 @@ struct stored {
     uint8_t boot_anim_off;                  /* added, in the byte that padded the record: 0 (older records) = the
                                                start-up animation plays */
     uint8_t stomp_view;                     /* added: 0 (older records) = the cards */
+    uint8_t boost;                          /* added: 0 (older records) = off */
 };
 
 #define STORED_V1 6                         /* the first layout, up to a4 */
@@ -59,9 +60,12 @@ static const struct settings defaults = {
     .io_vol = { 100, 100, 100, 100, 100, 100 }, .master_out = MASTER_LR_SAME, .eq_outs = GEQ_OUT_DEFAULT,
 };
 static uint8_t clock_applied;               /* the cpu_clock the core runs at (0 = 600 MHz, the start-up's) */
+static uint8_t clock_chosen, boost_allowed;    /* settings.cpu_clock and settings.boost as last applied */
+static uint8_t boost_wanted;                /* the preset playing is marked for it */
 static uint8_t clock_started;               /* settings_start_clock ran: the watchdogs are armed */
 
 #define SAVE_AFTER_MS 2000
+#define QUIET_MS 5                          /* the faded blocks reach the converters (two of 1.45 ms) */
 
 static uint8_t touched;
 static uint32_t touched_at;
@@ -100,6 +104,7 @@ static void to_stored(const struct settings *s, struct stored *o)
     o->master_hold = s->master_hold <= 101 ? s->master_hold : 0;
     o->boot_anim_off = s->boot_anim_off != 0;
     o->stomp_view = s->stomp_view;
+    o->boost = s->boost;
 }
 
 void settings_load(struct settings *s, const struct preset_source *src)
@@ -136,6 +141,24 @@ void settings_load(struct settings *s, const struct preset_source *src)
     s->master_hold = o.master_hold <= 101 ? o.master_hold : 0;
     s->boot_anim_off = o.boot_anim_off == 1;
     s->stomp_view = o.stomp_view < SETTINGS_STOMP_VIEWS ? o.stomp_view : 0;
+    s->boost = o.boost == 1;
+}
+
+static uint8_t clock_wanted(void)
+{
+    return clock_chosen ? clock_chosen : boost_allowed && boost_wanted ? SETTINGS_BOOST_CPU : 0;
+}
+
+/* the core to the clock wanted, at once; a crash with it on turns it off (app/recovery.c) */
+static void clock_move(void)
+{
+    uint8_t clock = clock_wanted();
+    if (!clock_started || clock == clock_applied)
+        return;
+    safety_note_clock(clock > clock_applied ? clock : clock_applied);    /* while it moves: the higher */
+    engine_set_core_hz(plat_set_core_mhz(settings_cpu_mhz[clock], engine_set_core_hz));   /* then measured */
+    safety_note_clock(clock);
+    clock_applied = clock;
 }
 
 void settings_apply(const struct settings *s)
@@ -146,13 +169,25 @@ void settings_apply(const struct settings *s)
     io_volume_apply(s);
     engine_set_global_eq_outs(s->eq_outs);
     engine_set_spill(settings_spill_ms[s->spill < SETTINGS_SPILL_CHOICES ? s->spill : SPILL_DEFAULT]);
-    uint8_t clock = s->cpu_clock < SETTINGS_CPU_CHOICES ? s->cpu_clock : 0;
-    if (clock_started && clock != clock_applied) {     /* at once; a crash with it on turns it off (app/recovery.c) */
-        safety_note_clock(clock > clock_applied ? clock : clock_applied);    /* while it moves: the higher */
-        engine_set_core_hz(plat_set_core_mhz(settings_cpu_mhz[clock], engine_set_core_hz));   /* then measured */
-        safety_note_clock(clock);
-        clock_applied = clock;
-    }
+    clock_chosen = s->cpu_clock < SETTINGS_CPU_CHOICES ? s->cpu_clock : 0;
+    boost_allowed = s->boost;
+    clock_move();
+}
+
+int settings_preset_boost(int on)
+{
+    boost_wanted = on != 0;
+    if (!clock_started || clock_wanted() == clock_applied)
+        return 0;
+    engine_suspend();
+    time_delay_ms(QUIET_MS);
+    clock_move();
+    return 1;
+}
+
+int settings_clock(void)
+{
+    return clock_applied;
 }
 
 void settings_start_clock(const struct settings *s)
@@ -178,7 +213,7 @@ int settings_save(const struct settings *s, struct preset_source *src)
         s->tuner_mono == defaults.tuner_mono && s->master_out == defaults.master_out &&
         s->eq_profile == defaults.eq_profile && s->eq_outs == defaults.eq_outs &&
         s->master_hold == defaults.master_hold && s->boot_anim_off == defaults.boot_anim_off &&
-        s->stomp_view == defaults.stomp_view &&
+        s->stomp_view == defaults.stomp_view && s->boost == defaults.boost &&
         memcmp(s->io_vol, defaults.io_vol, sizeof s->io_vol) == 0)
         return 0;                           /* nothing stored and nothing to store */
     int flash = engine_flash_begin();     /* the audio plays on: nothing in it reads the flash */

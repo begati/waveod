@@ -61,6 +61,14 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
 - USB: the sound of a Samsung Galaxy Tab S9 FE no longer comes out distorted and out of tune, nor goes through the
   effects in 6-In 4-Out. Other devices that split audio frames between USB packets should gain from it too.
 
+- CPU boost per preset: the processor at 696 MHz only on the presets you mark, for the ones that are too much for it at
+  600 MHz. It is off as the pedal comes: turn it on in Settings › `Presets` (it runs the chip past its rating, and says
+  so), then tap the bolt beside the save button, or use waveod Studio. The button shows the temperature while it
+  runs. See [CPU boost for some presets only](docs/manual/12-global.md#cpu-boost-for-some-presets-only).
+
+- The top bar shows a note and a speaker before the tempo and the volume, in place of `BPM` and `Vol`: more of the
+  preset's name fits. waveod Studio's preset bar shows the same icons.
+
 - The menu screen shows the firmware's version at the right end of its top bar (`Firmware: v0.6.0`).
 
 - Settings: hold a setting's knob card for 2 seconds to put it back to its saved value, without stepping through
