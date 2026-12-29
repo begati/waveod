@@ -64,7 +64,8 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 
 - A barra `DSP` fica vermelha em 80%, na pedaleira e no waveod Studio. Antes era em 90%, depois do ponto (perto de 86%)
   em que a pedaleira desliga todos os blocos com `Too much for the processor`. Alguns efeitos pedem mais enquanto você
-  toca do que em silêncio, então olhe a barra tocando.
+  toca do que em silêncio, então olhe a barra tocando. A aba `Desempenho` do Studio marca esse ponto em vermelho na
+  barra dela.
 
 - A tela do menu mostra a versão do firmware na ponta direita da barra superior (`Firmware: v0.6.0`).
 

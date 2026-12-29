@@ -63,7 +63,7 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
 
 - The `DSP` bar turns red at 80 %, on the pedal and in waveod Studio. It did at 90 %, after the point (about 86 %) where
   the pedal turns every block off with `Too much for the processor`. Some effects need more while you play than in
-  silence, so look at it while you play.
+  silence, so look at it while you play. The Studio's `Performance` tab marks that point in red on its bar.
 
 - The menu screen shows the firmware's version at the right end of its top bar (`Firmware: v0.6.0`).
 
