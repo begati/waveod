@@ -75,6 +75,7 @@
   "fw.browse.add": "Effekt hinzufügen",
   "fw.browse.replace": "Effekt ersetzen",
   "fw.browse.place": "Platz %d",
+  "fw.browse.gear": "Vorbild: %s",
   "fw.browse.hint_models": "Modell antippen, um es am Platz zu hören. Zurück behält das zuletzt gewählte.",
   "fw.browse.hint_favs": "Halte einen Favoriten zum Umbenennen, Aktualisieren oder Löschen",
   "fw.browse.k_category": "Kategorie",

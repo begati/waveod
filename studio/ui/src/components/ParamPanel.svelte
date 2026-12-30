@@ -2,6 +2,7 @@
   import Icon from './Icon.svelte';
   import Knob from './Knob.svelte';
   import MicEditor from './MicEditor.svelte';
+  import { gearOf } from '../lib/gear';
   import { menuInfo } from '../lib/menus';
   import { meters } from '../lib/meters.svelte';
   import { paramKey, sceneDiff } from '../lib/scenes';
@@ -114,7 +115,7 @@
     <header>
       <span class="tagchip" class:off={!blk.on} title={m.name}>{m.tag}</span>
       <h2 title={blk.name}>{blk.name}</h2>
-      <span class="sub">{m.name}{showType(blk.menu, blk.type) ? ` · ${blk.type}` : ''}</span>
+      <span class="sub">{m.name}{showType(blk.menu, blk.type) ? ` · ${blk.type}` : ''}{gearOf(blk.id) ? ` · ${gearOf(blk.id)}` : ''}</span>
       <span class="grow"></span>
       {#if blockScenes}
         <!-- on in some scenes, off in others: which, and the active scene's switch in all four -->

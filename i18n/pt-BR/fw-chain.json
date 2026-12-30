@@ -75,6 +75,7 @@
   "fw.browse.add": "Adicionar um efeito",
   "fw.browse.replace": "Trocar o efeito",
   "fw.browse.place": "Posição %d",
+  "fw.browse.gear": "Baseado em: %s",
   "fw.browse.hint_models": "Toque um modelo para ouvi-lo no lugar. Ao voltar fica o último escolhido.",
   "fw.browse.hint_favs": "Segure um favorito para renomear, atualizar ou apagar",
   "fw.browse.k_category": "Categoria",

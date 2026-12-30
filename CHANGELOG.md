@@ -32,6 +32,10 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
 - Fix: assigning a MIDI CC from a block with a button that sends 0 when you let go of it made the action and removed it
   again at once.
 
+- The model list says what real gear each of the pedal's own amps and cabinets is based on, such as
+  `Based on: Marshall JCM800` for `Brit 800` (#34). On the pedal it is on the line above the knob cards and follows
+  the white ring; in waveod Studio it is under each name, and the search finds an amp by it.
+
 - Scenes home, `Chain + bank` view: a footswitch with a second function shows it (**F2**, its name and colour) while
   it plays it, and the card says what holding the footswitch does.
 

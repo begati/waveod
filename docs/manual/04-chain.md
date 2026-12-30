@@ -325,6 +325,10 @@ show on the knob cards, and the line above them says
 effect replaces the block's effect and its settings; tapping the one already loaded changes nothing. **EXIT** keeps
 the last one you loaded.
 
+On the pedal's own amps and cabinets that line says the real gear they are based on instead, for example
+`Based on: Marshall JCM800` for `Brit 800`. It follows the white ring, so turning the **MENU knob** reads the list
+without loading anything. waveod Studio shows the same under each name, and its search finds an amp by it (`jcm800`).
+
 ![The model list opened for the amp of preset 01A](images/04_replace.png)
 
 A ★ at the end of an effect's row means it has a default favorite: choosing it starts from that favorite's settings

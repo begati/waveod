@@ -3,8 +3,9 @@
  * three columns of rows on cards: category (its colour's dot; scrolls with the finger), type (the library's
  * subgroup) and model. Tapping a model loads it at once, so it is heard; below, a line with a hint and the page of
  * the loaded effect's parameters ("2/3 ›"), and the knob dock with those three parameters. With nothing loaded yet
- * the knobs walk category / type / model, and the dock says so. The bar: "Add an effect" (a new block) or "Replace
- * the effect", and under it the place (and the effect loaded there).
+ * the knobs walk category / type / model, and the dock says so. On an amp or a cab of the original's the line is the
+ * real gear it is based on (ui/gear.h). The bar: "Add an effect" (a new block) or "Replace the effect", and under it
+ * the place (and the effect loaded there).
  *
  * Controls: MENU turns = the model under the cursor (whole category; the white ring), MENU press = load it; knobs
  * 1-3 = the parameters shown, or with nothing loaded category / type / model; EXIT or ‹ = back (the model stays);
@@ -25,6 +26,7 @@
  */
 #include "engine/blocks.h"
 #include "model/favorites.h"
+#include "ui/gear.h"
 #include "ui/i18n.h"
 #include "ui/images/icons.h"
 #include "ui/theme.h"
@@ -997,6 +999,21 @@ static void hint_set(const char *text)
     }
 }
 
+/* the real gear of the model under the cursor, in the hint's place; returns 1 when it has one */
+__attribute__((noinline, minsize)) static int refresh_gear(const struct ui_ctx *ui)
+{
+    struct catalog_item item;
+    char line[80];
+    if (s.fav || catalog_item(&ui->rig->cat, ui->browse_menu, ui->browse_index, &item) != 0)
+        return 0;
+    const char *gear = gear_of(item.id);
+    if (!gear)
+        return 0;
+    lv_snprintf(line, sizeof line, T(MSG_BROWSE_GEAR), gear);
+    hint_set(line);
+    return 1;
+}
+
 /* the line over the dock (a hint, the page button) and the dock: the loaded effect's parameters, or what the knobs
    walk while nothing is loaded */
 static void refresh_foot(struct ui_ctx *ui)
@@ -1012,8 +1029,9 @@ static void refresh_foot(struct ui_ctx *ui)
     lv_obj_set_width(s.hint, right - UI_GUTTER - 2);
     if (acting)
         return;
-    hint_set(s.fav && !fv.n ? "" : T(s.fav ? MSG_BROWSE_HINT_FAVS : slot < 0 ? MSG_BROWSE_TAP_HINT
-                                                                             : MSG_BROWSE_HINT_MODELS));
+    if (!refresh_gear(ui))
+        hint_set(s.fav && !fv.n ? "" : T(s.fav ? MSG_BROWSE_HINT_FAVS : slot < 0 ? MSG_BROWSE_TAP_HINT
+                                                                                 : MSG_BROWSE_HINT_MODELS));
     if (slot < 0) {                         /* the knobs walk category / type / model */
         uint32_t c = s.fav ? C_ACCENT : theme_menu_color(ui->browse_menu);
         const char *cat = s.fav ? T(MSG_BROWSE_FAVORITES) : ui_menu_name(ui->browse_menu), *grp = "", *mod = "";

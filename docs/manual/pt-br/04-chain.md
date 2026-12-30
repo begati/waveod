@@ -335,6 +335,11 @@ ela diz `Tap a model to add it`, e os cartões dos knobs percorrem as listas no 
 `Model`). Escolher outro efeito troca o efeito do bloco e os ajustes dele; tocar no que já está carregado não muda
 nada. **EXIT** fica com o último que você carregou.
 
+Nos amplificadores e gabinetes da própria pedaleira, essa linha diz no lugar disso em que equipamento real eles se
+baseiam, por exemplo `Based on: Marshall JCM800` para o `Brit 800`. Ela acompanha o anel branco: girar o
+**knob MENU** lê a lista sem carregar nada. O waveod Studio mostra o mesmo embaixo de cada nome, e a busca dele acha
+um amplificador por esse nome (`jcm800`).
+
 ![A lista de modelos aberta para o amplificador do preset 01A](../images/04_replace.png)
 
 Uma ★ no fim da linha de um efeito quer dizer que ele tem um favorito padrão: escolher o efeito começa dos ajustes

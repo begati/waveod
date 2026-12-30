@@ -32,6 +32,10 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 - Correção: atribuir um CC MIDI a partir de um bloco, com um botão que manda 0 ao ser solto, criava a ação e a removia
   em seguida.
 
+- A lista de modelos diz em que equipamento real se baseia cada amplificador e gabinete da própria pedaleira, como
+  `Based on: Marshall JCM800` para o `Brit 800` (#34). Na pedaleira isso fica na linha acima dos cartões dos knobs e
+  acompanha o anel branco; no waveod Studio, embaixo de cada nome, e a busca acha um amplificador por ele.
+
 - Tela inicial do modo Cenas, visualização `Chain + bank`: um footswitch com segunda função a mostra (**F2**, o
   nome e a cor dela) enquanto está nela, e o cartão diz o que segurar o footswitch faz.
 

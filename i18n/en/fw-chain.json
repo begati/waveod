@@ -75,6 +75,7 @@
   "fw.browse.add": "Add an effect",
   "fw.browse.replace": "Replace the effect",
   "fw.browse.place": "Place %d",
+  "fw.browse.gear": "Based on: %s",
   "fw.browse.hint_models": "Tap a model to hear it in place. Going back keeps the last one you chose.",
   "fw.browse.hint_favs": "Hold a favorite to rename, update or delete it",
   "fw.browse.k_category": "Category",
