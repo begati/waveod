@@ -1075,6 +1075,9 @@ class Studio {
   /** protocol 22: the pedal deletes stored presets (its place empty from then on) */
   get canErase() { return (this.hello?.protocol ?? 0) >= 22 || this.link?.transport === 'demonstração'; }
 
+  /** protocol 33: the pedal empties a user IR or a Clone slot */
+  get canDeleteSlots() { return (this.hello?.protocol ?? 0) >= 33 || this.link?.transport === 'demonstração'; }
+
   /** protocol 23: the controls editor plays the preset that plays as it is edited (links and modulators heard at
    *  once, stored only by Save) */
   get canLive() { return (this.hello?.protocol ?? 0) >= 23 || this.link?.transport === 'demonstração'; }

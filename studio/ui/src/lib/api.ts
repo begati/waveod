@@ -86,6 +86,8 @@ export interface Backend {
   writeNam(slot: number, path: string, name: string, native: boolean): Promise<CloneSlot[]>;
   writeCloneFit(slot: number, path: string, name: string): Promise<CloneSlot[]>;
   writeCapture(slot: number, path: string, name: string): Promise<CloneSlot[]>;
+  renameClone(slot: number, name: string): Promise<CloneSlot[]>;
+  deleteClone(slot: number): Promise<CloneSlot[]>;                 // protocol 33
   // the firmware
   pickFirmware(): Promise<FirmwareFile | null>;
   updateFirmware(path: string): Promise<UpdateDone>;
@@ -100,6 +102,7 @@ export interface Backend {
   irPreview(path: string, normalize: boolean): Promise<IrFile>;
   writeIr(slot: number, path: string, name: string, normalize: boolean): Promise<IrSlot[]>;
   renameIr(slot: number, name: string): Promise<string[]>;
+  deleteIr(slot: number): Promise<IrSlot[]>;                       // protocol 33
   // TONE3000's catalog (tone3000.py): not calls to the pedal
   t3kBegin(kind: T3kKind): Promise<{ window: boolean }>;
   t3kState(): Promise<T3kState>;
@@ -211,6 +214,8 @@ interface PyApi {
   write_nam(slot: number, path: string, name: string, native: boolean): Promise<CloneSlot[]>;
   write_clone_fit(slot: number, path: string, name: string): Promise<CloneSlot[]>;
   write_capture(slot: number, path: string, name: string): Promise<CloneSlot[]>;
+  rename_clone(slot: number, name: string): Promise<CloneSlot[]>;
+  delete_clone(slot: number): Promise<CloneSlot[]>;
   pick_firmware(): Promise<FirmwareFile | null>;
   update_firmware(path: string): Promise<UpdateDone>;
   cancel_update(): Promise<null>;
@@ -222,6 +227,7 @@ interface PyApi {
   ir_preview(path: string, normalize: boolean): Promise<IrFile>;
   write_ir(slot: number, path: string, name: string, normalize: boolean): Promise<IrSlot[]>;
   rename_ir(slot: number, name: string): Promise<string[]>;
+  delete_ir(slot: number): Promise<IrSlot[]>;
   t3k_begin(kind: T3kKind): Promise<{ window: boolean }>;
   t3k_state(): Promise<T3kState>;
   t3k_cancel(): Promise<void>;
@@ -345,6 +351,8 @@ class PyBackend implements Backend {
   writeNam(slot: number, path: string, name: string, native: boolean) { return this.api.write_nam(slot, path, name, native); }
   writeCloneFit(slot: number, path: string, name: string) { return this.api.write_clone_fit(slot, path, name); }
   writeCapture(slot: number, path: string, name: string) { return this.api.write_capture(slot, path, name); }
+  renameClone(slot: number, name: string) { return this.api.rename_clone(slot, name); }
+  deleteClone(slot: number) { return this.api.delete_clone(slot); }
   pickFirmware() { return this.api.pick_firmware(); }
   updateFirmware(path: string) { return this.api.update_firmware(path); }
   async cancelUpdate() { await this.api.cancel_update(); }
@@ -356,6 +364,7 @@ class PyBackend implements Backend {
   irPreview(path: string, normalize: boolean) { return this.api.ir_preview(path, normalize); }
   writeIr(slot: number, path: string, name: string, normalize: boolean) { return this.api.write_ir(slot, path, name, normalize); }
   renameIr(slot: number, name: string) { return this.api.rename_ir(slot, name); }
+  deleteIr(slot: number) { return this.api.delete_ir(slot); }
   t3kBegin(kind: T3kKind) { return this.api.t3k_begin(kind); }
   t3kState() { return this.api.t3k_state(); }
   async t3kCancel() { await this.api.t3k_cancel(); }

@@ -304,6 +304,7 @@
   "fw.capture.cancelled": "Nichts gespeichert: der Platz ist unverändert.",
   "fw.capture.auto_name": "AUFNAHME %02d",
   "fw.name.bar_clone": "Name von Clone %d",
+  "fw.name.bar_ir": "Name von IR %d",
   "fw.levels.title": "Pegel",
   "fw.levels.adds": "Hebt an",
   "fw.levels.takes": "Senkt ab",

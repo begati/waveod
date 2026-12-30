@@ -47,6 +47,7 @@ ERASE = 0x1F000029                                                  # protocol 2
 LIVE = 0x1F00002A                                                   # protocol 23: links + modulators played unstored
 EQ_PROFILES = 0x1F00002B                                            # protocol 25: the global EQ's profiles
 LEVELS = 0x1F00002E                                                 # protocol 29: what each block does to the level
+SLOT_DELETE = 0x1F00002F                                            # protocol 33: a user IR or Clone slot emptied
 EQ_PROFILE_COUNT = 10
 FAV_NEW = 0xFFFFFFFF
 FAV_INLINE = 0xFFFFFFFF                             # FAV_APPLY with the record in the request (protocol 19)
@@ -523,6 +524,29 @@ class Pedal:
         if got != slot or not ok:
             raise PedalError(tr('py.clone_not_written', n=slot + 1))
 
+    def rename_clone(self, slot, name):
+        """a slot under a new name (the pedal does not answer: the slots are read again to see it)"""
+        if not 0 <= slot < CLONE_SLOTS:
+            raise PedalError(tr('py.clone_slot_bad', n=slot))
+        self._rename(CLONE_RENAME, slot, name)
+
+    def delete_clone(self, slot):
+        """a slot emptied (protocol 33); the pedal rebuilds the chain"""
+        if not 0 <= slot < CLONE_SLOTS:
+            raise PedalError(tr('py.clone_slot_bad', n=slot))
+        self._delete(1, slot)
+
+    def _rename(self, cmd, slot, name):
+        nb = name.encode('latin-1', 'replace')[:irs.NAME_MAX]
+        for p in htmidi.packets(htmidi.message(cmd, struct.pack('<I', slot) + nb.ljust(20, b'\0')),
+                                htmidi.FLAG_DATA):
+            self.port.send(p)
+
+    def _delete(self, kind, slot):
+        _, err = struct.unpack_from('<Ii', self.request(SLOT_DELETE, struct.pack('<II', kind, slot), timeout=8.0))
+        if err:
+            raise PedalError(tr('py.slot_not_deleted', n=slot + 1, error=error_text(err)))
+
     # ------------------------------------------------------------------ user IRs (the original editor's group 4)
     def ir_names(self):
         """the names of the 20 user IR slots (the directory's "User IR n" for one never written)"""
@@ -553,10 +577,13 @@ class Pedal:
         """a slot under a new name (the pedal does not answer: the names are read again to see it)"""
         if not 0 <= slot < irs.SLOTS:
             raise PedalError(tr('py.ir_slot_bad', n=slot))
-        nb = name.encode('latin-1', 'replace')[:irs.NAME_MAX]
-        for p in htmidi.packets(htmidi.message(IR_RENAME, struct.pack('<I', slot) + nb.ljust(20, b'\0')),
-                                htmidi.FLAG_DATA):
-            self.port.send(p)
+        self._rename(IR_RENAME, slot, name)
+
+    def delete_ir(self, slot):
+        """a slot emptied (protocol 33); the pedal rebuilds the chain"""
+        if not 0 <= slot < irs.SLOTS:
+            raise PedalError(tr('py.ir_slot_bad', n=slot))
+        self._delete(0, slot)
 
     # ------------------------------------------------------------------ favorites (protocol 17)
     def favorites(self):

@@ -77,6 +77,7 @@
 #define CMD_WV_LIVE         0x1F00002Au
 #define CMD_WV_EQ_PROFILES  0x1F00002Bu     /* protocol 25: the global EQ's profiles (wv_settings_msgs.c) */
 #define CMD_WV_LEVELS       0x1F00002Eu     /* protocol 29: what each block does to the level (wv_levels_msgs.c) */
+#define CMD_WV_SLOT_DELETE  0x1F00002Fu     /* protocol 33: a user IR or Clone slot emptied */
 /* protocol 26: the firmware update the application writes itself (wv_fw_msgs.c) */
 #define CMD_WV_FW_BEGIN     0x1F000030u
 #define CMD_WV_FW_DATA      0x1F000031u

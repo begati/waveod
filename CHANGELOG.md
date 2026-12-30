@@ -15,6 +15,11 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   others. It is listed with the reason and can be removed, and stays as it is when other modules are installed or
   removed.
 
+- NAM captures and IRs can be renamed and deleted (#71). On the pedal, hold one in the model list (`Clone` or `IR`), or
+  hold the **MENU knob** on it, for `Rename` and `Delete`. In waveod Studio, the NAM screen has Rename and Delete, and the
+  IRs screen Delete. The slot is free for another; in the presets that use it, that block is silent until it is written again.
+  Deleting from the Studio needs this firmware.
+
 - Settings has a new layout: the groups in a column at the left and the selected one's settings in a list beside it,
   one per row with its name and value in full, in place of large group cards on two pages with three settings at a
   time. Nothing has to be pushed to see the rest: the **MENU knob** walks through every setting, on into the next

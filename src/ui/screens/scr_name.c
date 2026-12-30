@@ -16,6 +16,7 @@
  * word TURBO typed and Done turn it on; anything else typed stays here, EXIT leaves it off.
  */
 #include "engine/audio_engine.h"
+#include "engine/cabir.h"
 #include "fw/ir_fs.h"
 #include "fw/ir_store.h"
 #include "model/eq_profile.h"
@@ -169,8 +170,10 @@ static void finish(struct ui_ctx *ui, int keep)
         memset(name, 0, sizeof name);
         memcpy(name, s.name, strlen(s.name) < IR_FS_NAME_LEN ? strlen(s.name) : IR_FS_NAME_LEN);
         int flash = engine_flash_begin();   /* the audio plays on: nothing in it reads the flash */
-        irfs_rename(IRFS_CLONE, ui->name_clone, name);
+        irfs_rename(ui->name_ir ? IRFS_USER : IRFS_CLONE, ui->name_clone, name);
         engine_flash_end(flash);
+        if (ui->name_ir)
+            cabir_sources(&ui->rig->cat);   /* MIC B's list names the user IRs */
         ui_changed();
     } else if (keep && ui->name_eq >= 0) {
         if (eq_profile_rename(ui->name_eq, s.name))
@@ -287,7 +290,7 @@ static void enter(struct ui_ctx *ui)
     if (ui->name_clone >= 0) {
         char name[IR_FS_NAME_LEN + 1];
         memset(s.name, 0, sizeof s.name);
-        if (ir_fs_name(1, ui->name_clone, name) == 0)
+        if (ir_fs_name(!ui->name_ir, ui->name_clone, name) == 0)
             memcpy(s.name, name, strlen(name) < CLONE_NAME_MAX ? strlen(name) : CLONE_NAME_MAX);
         s.max = CLONE_NAME_MAX;
     } else if (ui->name_eq >= 0) {
@@ -329,7 +332,7 @@ static void bar(struct ui_ctx *ui)
         lv_snprintf(note, sizeof note, T(MSG_TURBO_NOTE), settings_cpu_mhz[ui->name_turbo]);
         lv_snprintf(title, sizeof title, "%s", T(MSG_TURBO_BAR));
     } else if (ui->name_clone >= 0) {
-        lv_snprintf(title, sizeof title, T(MSG_NAME_BAR_CLONE), ui->name_clone + 1);
+        lv_snprintf(title, sizeof title, T(ui->name_ir ? MSG_NAME_BAR_IR : MSG_NAME_BAR_CLONE), ui->name_clone + 1);
         note[0] = 0;
     } else if (ui->name_eq >= 0) {
         lv_snprintf(title, sizeof title, T(MSG_NAME_BAR_EQ), ui->name_eq + 1);
@@ -350,7 +353,7 @@ static void bar(struct ui_ctx *ui)
     top_bar_sub_note(title, note);
 }
 
-static void refresh(struct ui_ctx *ui)
+__attribute__((minsize)) static void refresh(struct ui_ctx *ui)
 {
     char count[48];
     bar(ui);

@@ -304,6 +304,7 @@
   "fw.capture.cancelled": "No se guardó nada: la ranura sigue como estaba.",
   "fw.capture.auto_name": "CAPTURA %02d",
   "fw.name.bar_clone": "Nombre de Clone %d",
+  "fw.name.bar_ir": "Nombre de IR %d",
   "fw.levels.title": "Niveles",
   "fw.levels.adds": "Suma",
   "fw.levels.takes": "Quita",

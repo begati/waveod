@@ -304,6 +304,7 @@
   "fw.capture.cancelled": "Non è stato salvato nulla: lo slot è com'era.",
   "fw.capture.auto_name": "CATTURA %02d",
   "fw.name.bar_clone": "Nome del Clone %d",
+  "fw.name.bar_ir": "Nome dell'IR %d",
   "fw.levels.title": "Livelli",
   "fw.levels.adds": "Aggiunge",
   "fw.levels.takes": "Toglie",

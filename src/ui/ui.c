@@ -513,14 +513,25 @@ void ui_name_key(int key, int alt)
     ui_go(SCR_NAME);
 }
 
-void ui_name_clone(int slot)
+static void name_slot(int slot, int ir)
 {
     ctx.name_scene = -1;
     ctx.name_key = -1;
     ctx.name_fav_slot = ctx.name_fav = -1;
     ctx.name_eq = -1;
     ctx.name_clone = slot;
+    ctx.name_ir = ir;
     ui_go(SCR_NAME);
+}
+
+void ui_name_clone(int slot)
+{
+    name_slot(slot, 0);
+}
+
+void ui_name_ir(int slot)
+{
+    name_slot(slot, 1);
 }
 
 void ui_name_eq(int profile)

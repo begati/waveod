@@ -220,7 +220,8 @@ the factory IRs and presets, never the bootloader, and only while the flash chip
 - **User IRs and Clone captures** (`fw/ir_fs.c`, written for the PC editor): the original's two small file systems,
   same algorithm (`FUN_00025A84` / `FUN_00025D30` write: data to a free block, then the entry in place ('_' then 'Z')
   or a copy of the directory sector marked 0x5AFA with the old one marked 0x5AF8; renames copy the sector; a Clone
-  deletion clears the entry's marker). `tools/check_irfs.py` compares the images with the original's code byte for
+  deletion clears the entry's marker). waveod's own deletion (`irfs_delete`, the model list's and the Studio's) copies
+  the sector with the entry blank instead: docs/nam.md, "33 slots". `tools/check_irfs.py` compares the images with the original's code byte for
   byte. waveod has 33 Clone slots: the original's 10, 14 more in the same directory part that the original keeps
   but never reads, and 9 past the factory IRs (docs/nam.md, "33 slots").
 - **Device** (`board/qme200/flexspi.c`, `flash.c`): FlexSPI IP commands with four LUT sequences (write enable,

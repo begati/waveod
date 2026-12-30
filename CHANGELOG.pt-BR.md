@@ -15,6 +15,11 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
   outros. Ele aparece na lista com o motivo, pode ser removido e fica como está quando outros módulos são instalados ou
   removidos.
 
+- As capturas NAM e os IRs podem ser renomeados e apagados (#71). Na pedaleira, segure um deles na lista de modelos
+  (`Clone` ou `IR`), ou segure o **knob MENU** sobre ele, para ver `Rename` e `Delete`. No waveod Studio, a tela NAM tem
+  Renomear e Apagar, e a tela IRs tem Apagar. O slot fica livre para outro; nos presets que o usam, esse bloco fica
+  mudo até ele ser gravado de novo. Apagar pelo Studio precisa deste firmware.
+
 - Os ajustes têm um layout novo: os grupos numa coluna à esquerda e os ajustes do grupo selecionado numa lista ao lado,
   um por linha, com o nome e o valor inteiros, no lugar dos cartões grandes em duas páginas com três ajustes de cada
   vez. Não é preciso apertar nada para ver o resto: o **knob MENU** percorre todos os ajustes e passa para o grupo
