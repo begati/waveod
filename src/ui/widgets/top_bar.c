@@ -896,7 +896,7 @@ static int text_w(const char *text, const lv_font_t *font)
 
 static void scene_place(int x);
 
-static void refresh_preset(void)
+__attribute__((minsize)) static void refresh_preset(void)
 {
     const struct ui_ctx *ui = ui_context();
     const struct rig *r = ui->rig;

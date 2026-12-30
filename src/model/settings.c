@@ -150,7 +150,7 @@ static uint8_t clock_wanted(void)
 }
 
 /* the core to the clock wanted, at once; a crash with it on turns it off (app/recovery.c) */
-static void clock_move(void)
+__attribute__((noinline, minsize)) static void clock_move(void)
 {
     uint8_t clock = clock_wanted();
     if (!clock_started || clock == clock_applied)
@@ -174,7 +174,7 @@ void settings_apply(const struct settings *s)
     clock_move();
 }
 
-int settings_preset_boost(int on)
+__attribute__((noinline, minsize)) int settings_preset_boost(int on)
 {
     boost_wanted = on != 0;
     if (!clock_started || clock_wanted() == clock_applied)
