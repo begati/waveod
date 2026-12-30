@@ -1,7 +1,8 @@
 <script lang="ts">
   // The chain as the pedal lays it out: rows of 6 cells (src/model/route.h), 2 of them, or 3 with the third row
   // on. It shows the blocks and one empty place per path (lib/route.ts viewOf): in series the blocks stand close
-  // together and row 2 only shows once row 1 is full, one row with larger tiles that say more; with paths of their own
+  // together and row 2 only shows once row 1 is full; one row, and two where the window has the height, have taller
+  // tiles that say more; with paths of their own
   // the other empty places show while something is dragged. Series runs row 1 then row 2; parallel splits row 1 at `split` into lane A (up to `merge`) and lane B (the
   // whole row 2); dual L/R sends lane A to the left output and row 2 to the right one. With lanes (protocol 18)
   // each row may also have a source and a destination of its own: the marks at the rows' ends (lib/wires.ts
@@ -25,6 +26,7 @@
   const ROUTING = 56;                           // the routing row above the stage, and the gap under it
   const MODES: MsgKey[] = ['preset.route_series', 'preset.route_parallel', 'preset.route_dual'];
 
+  let room = $state({ w: 0, h: 0 });            // what the stage has on the screen
   const rig = $derived(studio.rig);
   const diff = $derived(sceneDiff(rig));          // what changes from scene to scene (protocol 24)
   const lanes = $derived(rig?.lanes ?? null);
@@ -34,10 +36,13 @@
   const view = $derived(studio.view);
   const one = $derived(view.rows === 1);          // its places share the width of six
   const PITCH = $derived(one ? Math.min(2 * PITCH6, (6 * PITCH6) / view.place.size) : PITCH6);
-  const BW = $derived(PITCH - 24), BH = $derived(one ? 124 : 80);
-  const YS = $derived(one ? [94, 224] : rows === 3 ? [72, 210, 348] : [72, 224]);
-  const BUSES = $derived(rows === 3 ? [141, 279] : [148]);
-  const H = $derived([188, 292, 416][view.rows - 1]);
+  // two rows: tall tiles as long as they do not make the stage smaller by more than a tenth
+  const TALL2 = 348;
+  const tall = $derived(one || (view.rows === 2 && (room.h - ROUTING) / TALL2 >= 0.9 * Math.min((room.w - 24) / W, 1.3)));
+  const BW = $derived(PITCH - 24), BH = $derived(one ? 124 : tall ? 108 : 80);
+  const YS = $derived(one ? [94, 224] : rows === 3 ? [72, 210, 348] : tall ? [86, 266] : [72, 224]);
+  const BUSES = $derived(rows === 3 ? [141, 279] : [tall ? 176 : 148]);
+  const H = $derived([188, tall ? TALL2 : 292, 416][view.rows - 1]);
 
   // ---------------------------------------------------------------- the joints dragged along the rows
   // The mode's split moves between the columns 0 .. merge - 1 (parallel) or 0 .. 5 (dual L/R), its merge between
@@ -146,8 +151,9 @@
   let gap = $state<{ row: number; g: number; lane: number; at: number } | null>(null);
   const plan = $derived(gap && dragSlot >= 0 && rig ? routeInsert(stored, rig.blocks, dragSlot, gap.lane, gap.at) : null);
   const preview = $derived(plan?.kind === 'ok' ? plan.cells : null);
-  /** one row, under a block's name: the real gear of an amp or a cab, else the group the browser has it in */
-  const infoOf = (b: Block) => gearOf(b.id) || (b.type.length > 1 && b.type !== b.name ? b.type : menuInfo(b.menu).name);
+  /** a tall tile, under the block's name: the real gear of an amp or a cab, else the group the browser has it in,
+   *  unless that only says the name again */
+  const infoOf = (b: Block) => gearOf(b.id) || [b.type, menuInfo(b.menu).name].find((s) => s.length > 1 && s !== b.name) || '';
   const cellOf = (b: Block) => preview?.get(b.slot) ?? b.cell;
 
   function gapTarget(row: number, g: number, left: boolean) {
@@ -219,7 +225,6 @@
   // ---------------------------------------------------------------- fit the stage to the space it has
   let box = $state<HTMLDivElement>();
   let stage = $state<HTMLDivElement>();
-  let room = $state({ w: 0, h: 0 });
   const scale = $derived(room.w ? Math.max(0.55, Math.min((room.w - 24) / W, (room.h - ROUTING) / H, 1.3)) : 1);
   $effect(() => {
     if (!box) return;
@@ -339,8 +344,8 @@
                 ondblclick={() => studio.toggle(b.slot)}
                 aria-label="{m.name}: {b.name}{b.on ? '' : t('grid.off_suffix')}" aria-pressed={selSlot === b.slot}>
           <span class="head"><Icon name={m.icon} size={18} stroke={1.9} /><span class="tag">{m.tag}</span></span>
-          <span class="label" class:two={one} title={b.name}>{b.name}</span>
-          {#if one}<span class="info" title={infoOf(b)}>{infoOf(b)}</span>{/if}
+          <span class="label" class:said={tall} class:two={one} title={b.name}>{b.name}</span>
+          {#if tall && infoOf(b)}<span class="info" title={infoOf(b)}>{infoOf(b)}</span>{/if}
         </button>
         {#if diff.slots.has(b.slot) && rig?.scenes}
           <!-- it changes from scene to scene: on or off in C1..C4 (the playing one ringed) -->
@@ -595,8 +600,9 @@
     text-overflow: ellipsis;
   }
 
-  /* one row: the whole name, and the real gear of an amp or a cab (else the effect's type) under it */
-  .label.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; margin-bottom: auto; margin-top: 10px; }
+  /* a tall tile: the name (one row: all of it), and the real gear of an amp or a cab (else the effect's type) under it */
+  .label.said { margin: 10px 0 auto; }
+  .label.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   .info { font-size: 13px; line-height: 16px; color: var(--second); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .block.off .info { color: inherit; }
 

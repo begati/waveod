@@ -225,14 +225,14 @@
   /* the selected thing's controls: a sunk panel under the chain, its knobs in cards */
   .panel {
     flex: none;
-    height: 284px;               /* fixed: a knob row that scrolls must not resize the chain above */
+    height: 266px;               /* fixed: a knob row that scrolls must not resize the chain above */
     margin: 0 20px 12px;
-    padding: 16px 20px 18px;
+    padding: 12px 20px 14px;
     border-radius: var(--r-lg);
     background: var(--sunk);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
   header { display: flex; align-items: center; gap: 10px; height: 34px; min-width: 0; }
   .tagchip {
@@ -248,7 +248,7 @@
   }
   .tagchip.off { background: var(--raised); color: var(--mid); }
   h2 { margin: 0; min-width: 0; font: 600 26px/30px var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sub { flex: none; max-width: 30%; margin-left: 4px; font-size: 14px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { flex: 0 9999 auto; min-width: 0; margin-left: 4px; font-size: 14px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .grow { flex: 1; }
   .pill, .round {
     flex: none;
