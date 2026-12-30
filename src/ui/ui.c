@@ -232,7 +232,10 @@ SDRAM_FUNC void ui_place_text(const struct ui_ctx *ui, int cell, char *out, unsi
     if (lane == ROUTE_HIDDEN)
         return;
     if (!route_plain(r)) {                          /* rows with ends of their own: the row and the column */
-        lv_snprintf(out, size, T(MSG_CHAIN_PLACE_ROW), cell / ROUTE_COLS + 1, col + 1);
+        struct route_view v;
+        route_view(&ui->rig->preset, r, &v);
+        cell = v.place[cell] >= 0 ? v.place[cell] : cell;
+        lv_snprintf(out, size, T(MSG_CHAIN_PLACE_ROW), cell / ROUTE_COLS + 1, cell % ROUTE_COLS + 1);
         return;
     }
     if (r->mode == ROUTE_SERIAL)

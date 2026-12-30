@@ -1071,8 +1071,7 @@ static void refresh(struct ui_ctx *ui)
     if (cell >= 0)
         ui_place_text(ui, cell, place, sizeof place);
     if (!place[0])
-        lv_snprintf(place, sizeof place, T(MSG_BROWSE_PLACE), slot >= 0 ? ui->browse_pos + 1
-                                                              : cell >= 0 ? cell + 1 : ui->browse_pos + 1);
+        lv_snprintf(place, sizeof place, T(MSG_BROWSE_PLACE), ui->browse_pos + 1);
     if (slot >= 0) {
         ui_slot_name(ui, slot, name, sizeof name);
         lv_snprintf(note, sizeof note, "%s \xC2\xB7 %s", place, name);

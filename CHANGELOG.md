@@ -36,6 +36,12 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   `Based on: Marshall JCM800` for `Brit 800` (#34). On the pedal it is on the line above the knob cards and follows
   the white ring; in waveod Studio it is under each name, and the search finds an amp by it.
 
+- The chain shows its blocks and one `+` after them instead of all 12 places. Up to five blocks stand in one row, with
+  larger tiles that also say the real gear of an amp or a cabinet, or the block's first value; the second row shows
+  when it is needed. With two paths, left and right, or rows of their own, each path has its own `+`, and the other
+  empty places show while you carry a block. Presets, their order and their routing stay as they are. The same in
+  waveod Studio, and on the pedal's home screens that show the chain.
+
 - Scenes home, `Chain + bank` view: a footswitch with a second function shows it (**F2**, its name and colour) while
   it plays it, and the card says what holding the footswitch does.
 

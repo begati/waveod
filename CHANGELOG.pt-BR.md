@@ -36,6 +36,13 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
   `Based on: Marshall JCM800` para o `Brit 800` (#34). Na pedaleira isso fica na linha acima dos cartões dos knobs e
   acompanha o anel branco; no waveod Studio, embaixo de cada nome, e a busca acha um amplificador por ele.
 
+- A cadeia mostra os blocos e um `+` depois deles, em vez das 12 posições. Até cinco blocos ficam numa linha só, em
+  tamanho maior, que também diz o equipamento real de um amplificador ou gabinete, ou o primeiro valor do bloco; a
+  segunda linha aparece quando é necessária. Com duas pistas, esquerda e direita, ou linhas com entrada e saída
+  próprias, cada pista tem o seu `+`, e as outras posições vazias aparecem enquanto você leva um bloco. Os presets, a
+  ordem e o roteamento continuam como estão. O mesmo vale no waveod Studio e nas telas iniciais da pedaleira que
+  mostram a cadeia.
+
 - Tela inicial do modo Cenas, visualização `Chain + bank`: um footswitch com segunda função a mostra (**F2**, o
   nome e a cor dela) enquanto está nela, e o cartão diz o que segurar o footswitch faz.
 

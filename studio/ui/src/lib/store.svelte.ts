@@ -12,7 +12,7 @@ import type {
   NativeBlock, Progress, Rig,
 } from './types';
 import { stepped, valueText } from './format';
-import { DST, RP, SRC, movesTo, routeInsert, type RouteShape } from './route';
+import { DST, RP, SRC, movesTo, plainEnds, routeInsert, viewOf, type RouteShape } from './route';
 import type { JointName } from './wires';
 
 export type Selection =
@@ -539,7 +539,7 @@ class Studio {
   async applyFavorite(key: number, slot?: number, cell?: number) {
     const sel = this.selection;
     let s = slot ?? (sel?.kind === 'block' && cell === undefined ? sel.slot : -1);
-    const c = s >= 0 ? -1 : cell ?? (sel?.kind === 'cell' ? sel.cell : this.firstFreeCell());
+    const c = s >= 0 ? -1 : await this.freeCell(cell);
     if (s < 0 && c < 0) {
       this.say(t('store.chain_full'), 'error');
       return;
@@ -637,7 +637,7 @@ class Studio {
     if (!clip || !this.rig || !this.canClipboard) return;
     const sel = this.selection;
     const s = slot ?? (cell === undefined && sel?.kind === 'block' ? sel.slot : -1);
-    const c = s >= 0 ? -1 : cell ?? (sel?.kind === 'cell' ? sel.cell : this.firstFreeCell());
+    const c = s >= 0 ? -1 : await this.freeCell(cell);
     if (s < 0 && (c < 0 || this.rig.blocks.length >= 12)) {   // a new block needs one of the 12 slots too
       this.say(t('store.chain_full'), 'error');
       return;
@@ -662,7 +662,7 @@ class Studio {
       await this.refresh(true);
       return;
     }
-    const target = cell ?? (sel?.kind === 'cell' ? sel.cell : this.firstFreeCell());
+    const target = await this.freeCell(cell);
     if (target < 0) {
       this.say(t('store.chain_full'), 'error');
       return;
@@ -679,10 +679,29 @@ class Studio {
     return r;
   }
 
-  private firstFreeCell() {
-    const used = new Set(this.rig?.blocks.map((b) => b.cell));
-    for (let c = 0; c < (this.rig?.lanes?.rows ?? 2) * 6; c++) if (!used.has(c)) return c;
-    return -1;
+  /** what the grid shows: the rows, the places and the empty ones to add a block, one per path (lib/route.ts viewOf) */
+  get view() {
+    const r = this.rig, shape = this.shape;
+    if (!r || !shape) return viewOf({ mode: 0, split: 0, merge: 6 }, new Set(), 2, true);
+    const ends = r.lanes?.row ?? plainEnds(shape);
+    return viewOf(shape, new Set(r.blocks.filter((b) => b.cell >= 0).map((b) => b.cell)), r.lanes?.rows === 3 ? 3 : 2,
+                  ends[1].src === SRC.PREV);
+  }
+
+  /** the cell a new block goes into: the given or the selected empty one, else the first the grid shows; -1 = full.
+   *  In series it comes after the last block: with the last cell taken, the blocks after the gap move up first */
+  private async freeCell(cell?: number) {
+    const sel = this.selection, view = this.view;
+    let c = cell ?? (sel?.kind === 'cell' ? sel.cell : view.add[0] ?? -1);
+    if (c < 0 || !view.packed) return c;
+    c = view.add[0] ?? -1;
+    for (; c >= 0 && c < 11; c++) {
+      const next = this.rig?.blocks.find((b) => b.cell === c + 1);
+      if (!next) break;
+      await this.edit(EDIT.MOVE, next.slot, c);
+      next.cell = c;
+    }
+    return c;
   }
 
   /** the routing as lib/route.ts takes it: with lanes, the pedal's own lane of each cell */
@@ -710,7 +729,7 @@ class Studio {
         return slot;
       }
     }
-    const cell = this.firstFreeCell();
+    const cell = await this.freeCell(this.view.add[0]);
     if (cell < 0) return 'full';
     const r = await this.edit(EDIT.PLACE, cell, menu, index);
     await this.refresh(true);
