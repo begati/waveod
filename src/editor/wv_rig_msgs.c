@@ -19,7 +19,7 @@
  *                                                  while that is on), u16 the global tempo (0 = off); protocol
  *                                                  24, the scenes: u8 3, u16 blocks on per scene (4, bit = slot),
  *                                                  u8 scene parameters, per one {u8 slot, u8 knob position, f32
- *                                                  value per scene (4)}; protocol 32: u8 4, u8 the clock boost (1
+ *                                                  value per scene (4)}; protocol 34: u8 4, u8 the clock boost (1
  *                                                  the preset's mark, 2 the pedal's setting allows it), u8 the
  *                                                  clock now (index of settings_cpu_mhz)
  *   0x1F000016 block   {u32 slot, u32 first (protocol 31; 0)}
@@ -38,7 +38,7 @@
  *                                                  protocol 16 EDIT_INSERT; protocol 18 the lanes: EDIT_ROW_IN,
  *                                                  EDIT_ROW_OUT, EDIT_ROW3, EDIT_MODE, and EDIT_JOINT takes
  *                                                  every enum route_param_id; protocol 24 EDIT_SCENE_FILL;
- *                                                  protocol 32 EDIT_BOOST)
+ *                                                  protocol 34 EDIT_BOOST)
  *
  * kind: enum item_kind. Parameter flags: 1 tempo-synced (min..max are the note divisions), 2 a scene parameter,
  * 4 named values (options).
@@ -102,7 +102,7 @@ enum edit_op {
     EDIT_SCENE_FILL,    /* the active scene's value of parameter b of slot a (a scene parameter) in every scene, or
                            with b = -1 the block on / off in every scene as in the active one; result = 1 changed,
                            0 already alike (rig_scene_fill) */
-    /* protocol 32 */
+    /* protocol 34 */
     EDIT_BOOST,         /* the preset's clock boost on (a != 0) / off */
 };
 
@@ -275,7 +275,7 @@ static void rig_state(const struct msg *m)
             buf[n_at]++;
         }
     }
-    if (fits(3)) {                          /* protocol 32: the preset's boost, the clock now (settings_cpu_mhz) */
+    if (fits(3)) {                          /* protocol 34: the preset's boost, the clock now (settings_cpu_mhz) */
         b8(4);
         b8(p->boost | (uint32_t)srv.settings->boost << 1);
         b8((uint8_t)settings_clock());
