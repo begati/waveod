@@ -35,7 +35,7 @@ RIG, BLOCK, CATALOG, EDIT = range(0x1F000015, 0x1F000019)          # protocol 8:
  EDIT_INSERT,                                                                              # protocol 16
  EDIT_ROW_IN, EDIT_ROW_OUT, EDIT_ROW3, EDIT_MODE,                                          # protocol 18: lanes
  EDIT_SCENE_FILL,                                                                          # protocol 24
- EDIT_BOOST) = range(25)                                                                   # protocol 32
+ EDIT_BOOST) = range(25)                                                                   # protocol 34
 SETTINGS, SETTINGS_PUT = 0x1F000019, 0x1F00001A                     # protocol 9: the GLOBAL screen (wv_settings_msgs.c)
 FLASH_STATUS = 0x1F00001E                                           # protocol 13: the flash chip's status registers
 LOCK_TEST = 0x1F00001F                                              # test builds only (WAVEOD_LOCK_TEST)
@@ -47,7 +47,9 @@ ERASE = 0x1F000029                                                  # protocol 2
 LIVE = 0x1F00002A                                                   # protocol 23: links + modulators played unstored
 EQ_PROFILES = 0x1F00002B                                            # protocol 25: the global EQ's profiles
 LEVELS = 0x1F00002E                                                 # protocol 29: what each block does to the level
-SLOT_DELETE = 0x1F00002F                                            # protocol 33: a user IR or Clone slot emptied
+STATUS = 0x1F00002F                                                 # protocol 32: what a block shows of itself as it runs
+STATUS_PROTOCOL = 32
+SLOT_DELETE = 0x1F000034                                            # protocol 35: a user IR or Clone slot emptied
 EQ_PROFILE_COUNT = 10
 FAV_NEW = 0xFFFFFFFF
 FAV_INLINE = 0xFFFFFFFF                             # FAV_APPLY with the record in the request (protocol 19)
@@ -72,7 +74,7 @@ SETTING_IDS = dict(
     vol_out_l=99, vol_out_r=100, vol_send=101,                      # 96 and 98 unused (the input's and AUX IN's are
                                                                     # input_level and aux)
     cpu_temp=48, cpu_temp_max=49, cpu_temp_min=50,                  # read only: degrees C, None = unknown
-    boost=52,                                                       # protocol 32: 1 = the presets marked for it play at 696 MHz
+    boost=52,                                                       # protocol 34: 1 = the presets marked for it play at 696 MHz
     stomp_view=51)                                                  # the stomp tab: 0 cards, 1 + badges, 2 chain
 SETTING_NAMES = {v: k for k, v in SETTING_IDS.items()}
 SETTING_EQ = 64                                                     # + enum eq_param
@@ -280,6 +282,19 @@ class Pedal:
                 preset, = struct.unpack_from('<f', r, at)
         return dict(in_peak=i, out_peak=o, preset_rms=preset, worst_ms=w, period_ms=per,
                     temp_c=None if temp != temp else round(temp, 1), core_mhz=round(mhz), pools=pools, mods=mods)
+
+    def block_status(self, slot, size, timeout=0.5):
+        """what the block in `slot` shows of itself as it runs (protocol 32; sdk/wvfx.h WVFX_STATUS), for its editor:
+        up to `size` bytes (the pedal gives at most 256) as `data`, empty when the block gives none; `id` (the
+        block in the slot, 0 none) and `loads` (the rig's, as rig() gives it) say whose they are. What the bytes
+        are is between the block and its editor."""
+        r = self.request(STATUS, struct.pack('<II', slot, size), timeout=timeout)
+        if len(r) < 16:
+            raise PedalError(tr('py.status_short'))
+        at, ident, loads, n = struct.unpack_from('<4I', r)
+        if at != slot or len(r) < 16 + n:
+            raise PedalError(tr('py.status_short'))
+        return dict(slot=at, id=ident, loads=loads, data=bytes(r[16:16 + n]))
 
     def levels(self, timeout=0.5):
         """what each block of the edited preset does to the level (protocol 29; the pedal's Levels screen,
@@ -531,7 +546,7 @@ class Pedal:
         self._rename(CLONE_RENAME, slot, name)
 
     def delete_clone(self, slot):
-        """a slot emptied (protocol 33); the pedal rebuilds the chain"""
+        """a slot emptied (protocol 35); the pedal rebuilds the chain"""
         if not 0 <= slot < CLONE_SLOTS:
             raise PedalError(tr('py.clone_slot_bad', n=slot))
         self._delete(1, slot)
@@ -580,7 +595,7 @@ class Pedal:
         self._rename(IR_RENAME, slot, name)
 
     def delete_ir(self, slot):
-        """a slot emptied (protocol 33); the pedal rebuilds the chain"""
+        """a slot emptied (protocol 35); the pedal rebuilds the chain"""
         if not 0 <= slot < irs.SLOTS:
             raise PedalError(tr('py.ir_slot_bad', n=slot))
         self._delete(0, slot)
@@ -748,7 +763,7 @@ class Pedal:
                     slot, knob = r.u8(), r.u8()
                     params.append(dict(slot=slot, knob=knob, values=[r.f32() for _ in range(4)]))
                 out['scenes'] = dict(on=on, params=params)
-            elif tag == 4:                  # protocol 32: the preset's clock boost, the pedal's setting for it, the clock now (cpu_clock's index)
+            elif tag == 4:                  # protocol 34: the preset's clock boost, the pedal's setting for it, the clock now (cpu_clock's index)
                 v = r.u8()
                 out['boost'], out['boost_allowed'], out['clock'] = bool(v & 1), bool(v & 2), r.u8()
             else:

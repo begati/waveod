@@ -8,6 +8,7 @@
 #include "platform/platform.h"
 #include "platform/safety.h"
 #include "platform/time.h"
+#include <stddef.h>
 #include <string.h>
 #include "platform/sdram_code.h"           /* main-loop code: SDRAM, not ITCM */
 
@@ -41,7 +42,12 @@ struct stored {
                                                start-up animation plays */
     uint8_t stomp_view;                     /* added: 0 (older records) = the cards */
     uint8_t boost;                          /* added: 0 (older records) = off */
+    uint32_t editor_off[SETTINGS_EDITORS_OFF];  /* added: 0 (older records) = none; stored only when there is one */
 };
+#define STORED_PLAIN 30                     /* the record without editor_off */
+_Static_assert(offsetof(struct stored, boost) + 1 <= STORED_PLAIN &&
+               STORED_PLAIN <= offsetof(struct stored, editor_off), "all but editor_off");
+_Static_assert(sizeof(struct stored) <= SETTINGS_RECORD_MAX, "the settings' record holds them");
 
 #define STORED_V1 6                         /* the first layout, up to a4 */
 #define SPILL_DEFAULT 3
@@ -105,6 +111,7 @@ static void to_stored(const struct settings *s, struct stored *o)
     o->boot_anim_off = s->boot_anim_off != 0;
     o->stomp_view = s->stomp_view;
     o->boost = s->boost;
+    memcpy(o->editor_off, s->editor_off, sizeof o->editor_off);
 }
 
 void settings_load(struct settings *s, const struct preset_source *src)
@@ -142,6 +149,34 @@ void settings_load(struct settings *s, const struct preset_source *src)
     s->boot_anim_off = o.boot_anim_off == 1;
     s->stomp_view = o.stomp_view < SETTINGS_STOMP_VIEWS ? o.stomp_view : 0;
     s->boost = o.boost == 1;
+    memcpy(s->editor_off, o.editor_off, sizeof s->editor_off);
+}
+
+int settings_editor_is_off(const struct settings *s, uint32_t id)
+{
+    for (int i = 0; i < SETTINGS_EDITORS_OFF; i++)
+        if (id && s->editor_off[i] == id)
+            return 1;
+    return 0;
+}
+
+void settings_editor_off(struct settings *s, uint32_t id)
+{
+    if (!id || settings_editor_is_off(s, id))
+        return;
+    memmove(s->editor_off + 1, s->editor_off, sizeof s->editor_off - sizeof s->editor_off[0]);
+    s->editor_off[0] = id;                      /* the oldest goes when the list is full */
+    settings_touch();
+}
+
+void settings_editors_on(struct settings *s)
+{
+    for (int i = 0; i < SETTINGS_EDITORS_OFF; i++)
+        if (s->editor_off[i]) {
+            memset(s->editor_off, 0, sizeof s->editor_off);
+            settings_touch();
+            return;
+        }
 }
 
 static uint8_t clock_wanted(void)
@@ -214,10 +249,11 @@ int settings_save(const struct settings *s, struct preset_source *src)
         s->eq_profile == defaults.eq_profile && s->eq_outs == defaults.eq_outs &&
         s->master_hold == defaults.master_hold && s->boot_anim_off == defaults.boot_anim_off &&
         s->stomp_view == defaults.stomp_view && s->boost == defaults.boost &&
-        memcmp(s->io_vol, defaults.io_vol, sizeof s->io_vol) == 0)
+        memcmp(s->io_vol, defaults.io_vol, sizeof s->io_vol) == 0 &&
+        memcmp(s->editor_off, defaults.editor_off, sizeof s->editor_off) == 0)
         return 0;                           /* nothing stored and nothing to store */
     int flash = engine_flash_begin();     /* the audio plays on: nothing in it reads the flash */
-    int err = settings_record_write(src, &now, sizeof now);
+    int err = settings_record_write(src, &now, s->editor_off[0] ? sizeof now : STORED_PLAIN);
     engine_flash_end(flash);
     return err;
 }

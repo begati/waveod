@@ -55,7 +55,7 @@ own slots live with that. waveod's slots never take a block that an entry in use
 entry of the original's 10 still names; with none left the write is refused (24 slots in 25 blocks always leave
 one). Rewriting one of waveod's slots frees its old block only when that entry was in use, so neither firmware can
 free a block of theirs. waveod's own delete (`irfs_delete`: the model list's `Delete` and the Studio's, message
-`0x1F00002F {u32 kind (0 user IR, 1 Clone), u32 slot}`, protocol 33) leaves no such entry: it copies the directory
+`0x1F000034 {u32 kind (0 user IR, 1 Clone), u32 slot}`, protocol 35) leaves no such entry: it copies the directory
 sector with the slot's entry blank, as one never written, for user IRs and Clone slots alike. Slots 1..10 stay byte for byte the original's (the same check).
 
 **Slots 25..33** live past the factory IRs, at 0x740000-0x752000 (`fw/flash_map.h` FLASH_CLONE_EXT): slot 25 + k
